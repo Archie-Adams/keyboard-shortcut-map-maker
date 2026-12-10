@@ -9,35 +9,31 @@ This is a website tool for creating a visual map/image of keyboard shortcuts or 
 
 It originally started as a tool to generate help pages for my [ahk-scripts](https://github.com/Archie-Adams/ahk-scripts) project.  
 
-Note: A single file version of this website for easier local use can be found in the [releases](https://github.com/Archie-Adams/keyboard-shortcut-map-maker/releases) page.  
+Note: A single file version of the original website for easier local use can be found in the upstream [releases](https://github.com/Archie-Adams/keyboard-shortcut-map-maker/releases) page.  
 
 ---
 
 ### Features:
-- Saving and loading using html files.
+- Tenkeyless and full size keyboards, with an optional number pad on each.
+- A layer for every combination of Win, Ctrl, Alt and Shift.
+- Text, colour (preset or custom), image and label on every key.
+- Shortcut lists, for key sequences such as `Ctrl + K, Ctrl + C`.
+- Adding, renaming, re-ordering and duplicating keyboards and sections.
+- Automatic saving in the browser, with undo and redo.
+- Saving and loading using html files, including files made with earlier versions.
 - Saving to a png file.
 - Styling for printing.
-- Adding infinite keyboards.
-- Adding infinite sections.
-- Renaming keyboards and sections.
-- Re-ordering the list of keyboards and sections.
-- Multiple colour options.
 
 ### Planned Features:
-- Adding key chord tables/sections.
-- Collapsable notes section for each keyboard.
-- Custom colours.
-- Full control over key text.
 - Different keyboard layouts.
-- One HTML file version of the site.
-- Better styling + more key animations.
-- Code refactor and clean-up.
+- Collapsable notes section for each keyboard.
 - Collapsable sections.
+- One HTML file version of the site.
 - Keyboard control.
 
-### Known Issues:
-- Cannot reload same file without loading another in-between.
-  - Caused by load function being called on input file change.
+### Running locally
+
+Serve the folder with any web server, for example `python -m http.server 8000`, then open http://localhost:8000.
 
 &nbsp;
 

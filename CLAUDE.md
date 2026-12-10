@@ -4,40 +4,44 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A static, client-side tool for drawing keyboard shortcut maps. Plain HTML, CSS and jQuery, with no build step, bundler, linter or tests (`npm test` is a placeholder that always fails). The upstream project, Archie-Adams/keyboard-shortcut-map-maker, is published with GitHub Pages directly from the repository files.
+A static, client-side tool for drawing keyboard shortcut maps. Plain HTML, CSS and JavaScript, with no framework, build step, bundler, linter or tests (`npm test` is a placeholder that always fails). The upstream project, Archie-Adams/keyboard-shortcut-map-maker, is published with GitHub Pages directly from the repository files.
 
 ## Running it
 
-Serve the folder over HTTP. "Save to HTML" fetches the CSS files with `$.get`, which does not work from `file://`.
+Serve the folder over HTTP. "Save to HTML" `fetch`es the CSS files, which does not work from `file://`.
 
 ```sh
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000 and check changes by hand. jQuery comes from the Google CDN, so the page needs network access.
+Then open http://localhost:8000 and check changes by hand. The app autosaves to `localStorage` (key `ksmm-document`), so clear that to see the built-in example again.
 
 `node_modules/` (dom-to-image, file-saver) is committed on purpose: `index.html` loads scripts straight from it, and `.nojekyll` lets GitHub Pages serve it. Commit it along with any dependency change.
 
 ## Architecture
 
-All markup is in `index.html` and all behaviour in `main.js`.
+Classic scripts sharing one global scope, loaded with `defer` in this order:
 
-**The DOM is the data model.** The only JS state is `activeColour`. Each `<li>` in `ol#KeyboardTable` is a keyboard or a section divider. A key's label is the text of its `.userText` span and its colour is a `key--colour--*` class. Saving serialises this markup and loading puts it back.
+| File | Role |
+| --- | --- |
+| `layout.js` | Key positions and default legends, modifiers, the example set |
+| `model.js` | Document shape, layers, validation, reading saved files |
+| `render.js` | Document to DOM |
+| `main.js` | State, history, events, key dialog, outputs |
 
-- List items are cloned and loaded at runtime, so `main.js` binds delegated `$(document).on(...)` handlers. The delete buttons and header menu use inline `onclick` attributes, so the functions they call must stay global.
-- The keyboard layout is written out in full several times in `index.html`: once in `#template10Keyless` (cloned by "Add Keyboard") and again in each of the five example keyboards. A layout change has to be applied to every copy.
+**The document object is the data model**, described at the top of `model.js`. The DOM is only a view of it. Every edit goes through `change()` in `main.js`, which provides undo and autosave, followed by `refreshItem(id)` or `render()`. Which layer a keyboard shows (`activeLayers`) is view state and is not saved.
 
-**Saved files depend on the current markup.** "Load from HTML" takes only the contents of `#KeyboardTable` and the text of `#loadedFileHeader` from the file, and runs them against the current CSS and JS. Renaming those IDs, or classes used inside a list item, breaks files people have already saved.
+**One renderer serves the editor and all outputs.** `renderKeyboard()` draws the editor, and `renderOutput()` uses it for saved HTML, PNG and print, drawing one keyboard per layer in use. A visual change made there reaches all of them. Keep editing controls in `renderItem()`, so that they never appear in output.
 
-**Each output path strips the editing UI separately**, so check a new control or stylesheet against all of them:
+**Saved files must keep loading.** A file saved by the app is a static snapshot plus the document as JSON in `<script id="ksmm-data">`. Files from before version 2 have only markup, which `parseLegacyPage()` reads. Loaded files are untrusted: parse them only with `DOMParser`, pass data through `sanitizeDoc()` (add any new field there, or it is dropped on load and autosave restore), and add text to the page with `el()` or `textContent`, never `innerHTML`.
 
-- `saveToHtml()` inlines `site.css`, `keyboard.css` and `key-colours.css` (listed by name; `print.css` is not included) and adds `.hidden` to every `p` and every non-`.userText` `span` inside an `li`.
-- `saveToPng()` hides the same elements on a temporary clone, which dom-to-image renders.
-- Printing uses `print.css`, which hides by its own list of selectors.
-- Loading a file removes `.hidden` from those `p` and `span` elements again.
+Key codes follow `KeyboardEvent.code`, except `OSLeft` for the Win key. Old files used `Numpad3` and `ArrowUp` for the up and down arrows, hence `LEGACY_CODES`.
 
-**`.hidden` is defined twice, and stylesheet order matters.** `site.css` sets `display: none` and the later `keyboard.css` sets `visibility: hidden`. On a `.key`, the `display: flex` from `keyboard.css` overrides the former, so `class="key hidden"` is an invisible spacer that holds a gap in the layout. On other elements `.hidden` removes them entirely. Keep the order site, keyboard, key-colours, both in `<head>` and in `saveToHtml()`.
+## Styling constraints
 
-**Adding a key colour** takes three edits: a `.key--colour--x` rule in `key-colours.css`, a `.colourkey` button with `data-key="ColourX"` in `index.html` (its row has a fixed width, `.SixButtons`), and a `case` in the colour switch in `main.js`.
+- `* { font-size: 14px }` in `site.css` also applies to the root, so `1rem` is 14px. Key and keyboard dimensions depend on it.
+- The grid rows of `.keyboard__grid` (navigation keys and number pad) must stay aligned with the flex rows of the main block.
+- Saved files inline `site.css`, `keyboard.css`, `key-colours.css` and `print.css` (listed by name in `saveToHtml()`). Rules in `print.css` therefore sit inside `@media print`.
+- Print zoom for keyboards, with and without a number pad, is fixed in `print.css` and needs updating if their widths change.
 
-No code reads `data-key` on keyboard keys, and it is not a reliable key identifier: the up and down arrow keys are `Numpad3` and `ArrowUp`.
+**Adding a key colour:** add it to `COLOURS` in `model.js`, a `.key--colour--x` rule in `key-colours.css`, and its buttons (paint bar, key dialog swatch and `.swatch--x` colour) in `index.html` and `site.css`.

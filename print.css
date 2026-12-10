@@ -3,32 +3,33 @@
 /* -------------------------------------------------------------------------- */
 /*                            Author: Archie Adams                            */
 /* -------------------------------------------------------------------------- */
-/*                 Styling for when the site is being printed.                */
+/*       Printing, both from the app and from a file saved as HTML.           */
+/*       The rules are wrapped in @media because saved files inline them.     */
 /* -------------------------------------------------------------------------- */
 
-@page {
-  size: landscape;
-  margin: 20px;
-}
+@media print {
+  @page {
+    size: landscape;
+    margin: 20px;
+  }
 
-li {
-  break-inside: avoid;
-}
+  body.app > *:not(#printArea) {
+    display: none !important;
+  }
 
-.up,
-.down,
-li p,
-header div,
-.addButtons,
-.colourButtons,
-footer,
-#introduction {
-  display: none;
-}
+  li, table, .keyboard {
+    break-inside: avoid;
+  }
 
-/* Key colours are background gradients, disabled for printing by browsers */
-/* by default. */
-* {
-  -webkit-print-color-adjust: exact;   /* Chrome, Safari */
-  color-adjust: exact;                 /*Firefox*/
+  /* Keyboards are wider than a landscape page. */
+  .export .keyboard { zoom: 0.9; }
+  .export .keyboard.has-numpad { zoom: 0.73; }
+  .export .bodyStyle { width: auto; padding: 0; }
+
+  /* Key colours are background gradients, disabled for printing by browsers */
+  /* by default. */
+  * {
+    -webkit-print-color-adjust: exact;   /* Chrome, Safari */
+    print-color-adjust: exact;           /* Firefox */
+  }
 }
