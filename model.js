@@ -7,7 +7,10 @@
 /*    section   { id, type, title }                                           */
 /*    keyboard  { id, type, title, numpad, legends: { code: string },         */
 /*                layers: { layerId: { code: { text, colour, image } } } }    */
-/*    shortcuts { id, type, title, rows: [ { keys, action } ] }               */
+/*    shortcuts { id, type, title, rows: [ { keys, action, image?, auto? } ], */
+/*                keyboardId?, autoTitle? }                                   */
+/*  A list with a keyboardId was made from that keyboard: its "auto" rows are */
+/*  replaced when it is updated, other rows are kept.                         */
 /*  A layer id is "" (no modifiers) or modifier ids joined, e.g. "ctrl+alt". */
 /* -------------------------------------------------------------------------- */
 
@@ -51,6 +54,36 @@ function setEntry(keyboard, layer, code, changes) {
   if (Object.keys(keys).length === 0) delete keyboard.layers[layer];
 }
 
+/* ------------------------------ Shortcut lists ---------------------------- */
+/* Keycap legends that do not read well in a shortcut. */
+const KEY_NAMES = { Space: "Space", ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right" };
+
+/* How a key is called in a shortcut, e.g. "Q", "[" or "Num 7". */
+function keyName(keyboard, code) {
+  const name = keyboard.legends[code] ?? KEY_NAMES[code] ?? KEY_LEGENDS.get(code).split(" ")[0];
+  return code.startsWith("Numpad") ? "Num " + name : name;
+}
+
+/* Rows are always built here, so that equal rows compare equal as JSON. */
+const shortcutRow = (raw) => ({
+  keys: asText(raw?.keys),
+  action: asText(raw?.action),
+  ...(isImage(raw?.image) && { image: raw.image }),
+  ...(raw?.auto === true && { auto: true }),
+});
+
+/* One row for each drawn key with a text or an image, by layer then position. */
+function shortcutRows(keyboard) {
+  const undrawn = new Set(keyboard.numpad ? [] : NUMPAD_KEYS.map(([code]) => code));
+  const codes = [...KEY_LEGENDS.keys()].filter((code) => !undrawn.has(code));
+  return usedLayers(keyboard).flatMap((layer) => codes.flatMap((code) => {
+    const { text, image } = getEntry(keyboard, layer, code);
+    if (!text && !image) return [];
+    const keys = [layerName(layer), keyName(keyboard, code)].filter(Boolean).join(" + ");
+    return [shortcutRow({ keys, action: text, image, auto: true })];
+  }));
+}
+
 /* ------------------------------ Constructors ------------------------------ */
 const createSection = (title = "Section divider") => ({ id: newId(), type: "section", title });
 const createKeyboard = (title = "Keyboard") =>
@@ -62,6 +95,7 @@ const createShortcutList = (title = "Shortcut list") =>
 /* Loaded files may come from anyone, so only known, well typed data is kept. */
 const asText = (value, max = 500) => (typeof value === "string" ? value.slice(0, max) : "");
 const isColour = (value) => COLOURS.includes(value) || /^#[0-9a-f]{6}$/i.test(value);
+const isId = (value) => typeof value === "string" && /^[a-z0-9]{1,16}$/.test(value);
 const isImage = (value) =>
   typeof value === "string" && /^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/.test(value);
 
@@ -92,11 +126,14 @@ function sanitizeItem(raw) {
   else if (raw?.type === "keyboard") item = sanitizeKeyboard(raw);
   else if (raw?.type === "shortcuts") {
     item = createShortcutList(asText(raw.title));
-    item.rows = (Array.isArray(raw.rows) ? raw.rows : [])
-      .map((row) => ({ keys: asText(row?.keys), action: asText(row?.action) }));
+    item.rows = (Array.isArray(raw.rows) ? raw.rows : []).map(shortcutRow);
   } else return null;
 
-  if (/^[a-z0-9]{1,16}$/.test(raw.id)) item.id = raw.id;
+  if (isId(raw.id)) item.id = raw.id;
+  if (item.type === "shortcuts" && isId(raw.keyboardId)) {
+    item.keyboardId = raw.keyboardId;
+    item.autoTitle = asText(raw.autoTitle);
+  }
   return item;
 }
 

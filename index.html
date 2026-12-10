@@ -70,6 +70,8 @@
         onto a key.</p>
       <p><b>Ctrl, Alt, Shift and Win:</b> each keyboard has a layer for every combination. Turn modifiers on above a
         keyboard to see and edit that layer. Saved files, images and printouts include every layer in use.</p>
+      <p><b>Shortcut lists:</b> "Add Shortcut List" writes one list for each keyboard from the keys that have a text or
+        an image. Press it again after making changes to update the lists.</p>
       <p><b>Painting:</b> pick a colour in the bottom bar, then click keys. Click the colour again, or press Esc, to
         stop.</p>
       <p><b>Your work</b> is kept in this browser as you go. Use "Save to HTML" for a copy you can share or load
@@ -81,10 +83,12 @@
   </main>
 
   <div class="toolbar">
+    <p id="notice" role="status"></p>
     <div class="keyboardBorderStyle buttonBar" role="group" aria-label="Add">
       <button type="button" class="menukey" data-action="add-section">Add Divider</button>
       <button type="button" class="menukey" data-action="add-keyboard">Add Keyboard</button>
-      <button type="button" class="menukey" data-action="add-shortcuts">Add Shortcut List</button>
+      <button type="button" class="menukey" data-action="add-shortcuts"
+        title="Make or update the shortcut list of each keyboard">Add Shortcut List</button>
     </div>
     <div class="keyboardBorderStyle buttonBar palette" role="group" aria-label="Paint colour">
       <button type="button" class="colourkey key--colour--coral" data-colour="coral" aria-pressed="false">Coral</button>

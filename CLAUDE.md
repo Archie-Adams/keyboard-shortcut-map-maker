@@ -33,6 +33,8 @@ Classic scripts sharing one global scope, loaded with `defer` in this order:
 
 **One renderer serves the editor and all outputs.** `renderKeyboard()` draws the editor, and `renderOutput()` uses it for saved HTML, PNG and print, drawing one keyboard per layer in use. A visual change made there reaches all of them. Keep editing controls in `renderItem()`, so that they never appear in output.
 
+**Shortcut lists** with a `keyboardId` are made by "Add Shortcut List" (`updateShortcutLists()`), one per keyboard. Updating replaces only the rows marked `auto` and keeps hand-added ones. Build rows with `shortcutRow()`: change detection compares JSON, so property order matters.
+
 **Saved files must keep loading.** A file saved by the app is a static snapshot plus the document as JSON in `<script id="ksmm-data">`. Files from before version 2 have only markup, which `parseLegacyPage()` reads. Loaded files are untrusted: parse them only with `DOMParser`, pass data through `sanitizeDoc()` (add any new field there, or it is dropped on load and autosave restore), and add text to the page with `el()` or `textContent`, never `innerHTML`.
 
 Key codes follow `KeyboardEvent.code`, except `OSLeft` for the Win key. Old files used `Numpad3` and `ArrowUp` for the up and down arrows, hence `LEGACY_CODES`.

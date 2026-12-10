@@ -17,7 +17,7 @@ Note: A single file version of the original website for easier local use can be 
 - Tenkeyless and full size keyboards, with an optional number pad on each.
 - A layer for every combination of Win, Ctrl, Alt and Shift.
 - Text, colour (preset or custom), image and label on every key.
-- Shortcut lists, for key sequences such as `Ctrl + K, Ctrl + C`.
+- Shortcut lists written from each keyboard and updated on demand, with room for your own rows such as `Ctrl + K, Ctrl + C`.
 - Adding, renaming, re-ordering and duplicating keyboards and sections.
 - Automatic saving in the browser, with undo and redo.
 - Saving and loading using html files, including files made with earlier versions.

@@ -203,6 +203,16 @@ ol{
 .shortcutTable th:nth-child(3), .shortcutTable td:nth-child(3) {
   width: 1%;
 }
+.shortcutTable td img {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.shortcutTable td img + input {
+  width: calc(100% - 30px);
+}
 
 /* ------------------------------ Bottom toolbar ----------------------------- */
 .toolbar {
@@ -215,6 +225,21 @@ ol{
   gap: 10px;
   padding: 8px 0;
   background: rgb(255 255 255 / 92%);
+}
+#notice {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: #25485f;
+  color: #fff;
+}
+#notice:empty {
+  padding: 0;
 }
 .toolbar .buttonBar {
   margin: 0;

@@ -91,10 +91,13 @@ function renderKeyboard(keyboard, layer, interactive) {
 
 /* ----------------------------- Read only output --------------------------- */
 function renderShortcutTable(item) {
-  const rows = item.rows.filter((row) => row.keys || row.action);
+  const rows = item.rows.filter((row) => row.keys || row.action || row.image);
   return el("table", { class: "shortcutTable" },
     el("thead", {}, el("tr", {}, el("th", {}, "Keys"), el("th", {}, "Action"))),
-    el("tbody", {}, ...rows.map((row) => el("tr", {}, el("td", {}, row.keys), el("td", {}, row.action)))),
+    el("tbody", {}, ...rows.map((row) => el("tr", {},
+      el("td", {}, row.keys),
+      el("td", {}, row.image && el("img", { src: row.image, alt: "" }), row.action),
+    ))),
   );
 }
 

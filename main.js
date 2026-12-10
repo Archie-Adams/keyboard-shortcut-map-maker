@@ -99,18 +99,30 @@ function renderModifierBar(keyboard) {
 }
 
 function renderShortcutEditor(item) {
-  const rows = item.rows.map((row, index) => el("tr", { "data-row": index },
-    el("td", {}, el("input", { type: "text", "data-field": "keys", value: row.keys,
-      placeholder: "Ctrl + K, Ctrl + C", "aria-label": "Keys" })),
-    el("td", {}, el("input", { type: "text", "data-field": "action", value: row.action,
-      placeholder: "What it does", "aria-label": "Action" })),
-    el("td", {}, iconButton("remove-row", "✕", "Remove row")),
-  ));
+  const linked = Boolean(item.keyboardId && itemById(item.keyboardId));
+  const rows = item.rows.map((row, index) => {
+    const picture = row.image && el("img", { src: row.image, alt: "" });
+    /* Rows taken from a keyboard are edited on the keyboard. */
+    if (linked && row.auto) {
+      return el("tr", { "data-row": index },
+        el("td", {}, row.keys), el("td", {}, picture, row.action), el("td", {}));
+    }
+    return el("tr", { "data-row": index },
+      el("td", {}, el("input", { type: "text", "data-field": "keys", value: row.keys,
+        placeholder: "Ctrl + K, Ctrl + C", "aria-label": "Keys" })),
+      el("td", {}, picture, el("input", { type: "text", "data-field": "action", value: row.action,
+        placeholder: "What it does", "aria-label": "Action" })),
+      el("td", {}, iconButton("remove-row", "✕", "Remove row")),
+    );
+  });
   return [
     el("table", { class: "shortcutTable" },
       el("thead", {}, el("tr", {}, el("th", {}, "Keys"), el("th", {}, "Action"), el("th", {}))),
       el("tbody", {}, ...rows)),
     el("button", { type: "button", class: "toggle", "data-item": "add-row" }, "Add row"),
+    linked && el("p", { class: "hint" },
+      "Filled from a keyboard: after changing its keys, press “Add Shortcut List” to update. " +
+      "Rows you add here are kept."),
   ];
 }
 
@@ -184,8 +196,8 @@ function openEditor(keyboard, code) {
   editing = { id: keyboard.id, layer, code };
 
   const legend = keyboard.legends[code] ?? KEY_LEGENDS.get(code);
-  const keyName = (code.startsWith("Numpad") ? "Num " : "") + (legend || code);
-  $("#keyEditorTitle").textContent = [layerName(layer), keyName].filter(Boolean).join(" + ");
+  $("#keyEditorTitle").textContent =
+    [layerName(layer), keyName(keyboard, code)].filter(Boolean).join(" + ");
   $("#keyText").value = entry.text ?? "";
   $("#keyLegend").value = legend;
 
@@ -337,6 +349,8 @@ function duplicateItem(item) {
   const copy = structuredClone(item);
   copy.id = newId();
   copy.title = `${item.title} (copy)`;
+  delete copy.keyboardId; // A copied list is edited by hand.
+  delete copy.autoTitle;
   if (item.id in activeLayers) activeLayers[copy.id] = activeLayers[item.id];
   change(() => doc.items.splice(doc.items.indexOf(item) + 1, 0, copy));
   render();
@@ -435,6 +449,52 @@ document.addEventListener("drop", (event) => {
     if (keyboard && change(() => setEntry(keyboard, layer, code, { image }))) refreshItem(id);
   });
 });
+
+/* ------------------------------ Shortcut lists ---------------------------- */
+let noticeTimer;
+function notify(message) {
+  $("#notice").textContent = message;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { $("#notice").textContent = ""; }, 5000);
+}
+
+/* Make or refresh the list of every keyboard. */
+function updateShortcutLists() {
+  const added = [];
+  const updated = [];
+  change(() => {
+    for (const keyboard of doc.items.filter((item) => item.type === "keyboard")) {
+      const rows = shortcutRows(keyboard);
+      const title = `${keyboard.title || "Keyboard"} — shortcuts`;
+      const lists = doc.items.filter((item) => item.keyboardId === keyboard.id);
+
+      if (lists.length === 0 && rows.length > 0) {
+        const list = { ...createShortcutList(title), rows, keyboardId: keyboard.id, autoTitle: title };
+        doc.items.splice(doc.items.indexOf(keyboard) + 1, 0, list);
+        added.push(list.id);
+      }
+      for (const list of lists) {
+        const before = JSON.stringify(list);
+        list.rows = [...rows, ...list.rows.filter((row) => !row.auto)];
+        if (list.title === list.autoTitle) list.title = list.autoTitle = title; // Unless renamed.
+        if (JSON.stringify(list) !== before) updated.push(list.id);
+      }
+    }
+  });
+
+  const counts = [added.length && `${added.length} added`, updated.length && `${updated.length} updated`]
+    .filter(Boolean);
+  const anyList = doc.items.some((item) => item.keyboardId && itemById(item.keyboardId));
+  notify(counts.length ? `Shortcut lists: ${counts.join(", ")}.` :
+    anyList ? "Shortcut lists are already up to date." :
+    "No shortcuts yet: give some keys a text or an image first.");
+
+  const [first] = [...added, ...updated];
+  if (first) {
+    render();
+    $(`#KeyboardTable > li[data-id="${first}"]`).scrollIntoView({ block: "start" });
+  }
+}
 
 /* --------------------------------- Outputs -------------------------------- */
 const fileName = (extension) => (doc.filename.replace(/[\\/:*?"<>|]+/g, "-") || "New-Set") + extension;
@@ -544,7 +604,7 @@ const pageActions = {
   redo,
   "add-section": () => addItem(createSection()),
   "add-keyboard": () => addItem(createKeyboard()),
-  "add-shortcuts": () => addItem(createShortcutList()),
+  "add-shortcuts": updateShortcutLists,
   top: () => window.scrollTo({ top: 0 }),
 };
 
