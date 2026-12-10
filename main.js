@@ -173,7 +173,7 @@ function saveToHtml() {
     'edited by loading it with the same website. -->');
 
   // Add all meta tags to the head.
-  $('head').find('meta').appendTo($(outfile).find('head'));
+  $('head').find('meta').clone().appendTo($(outfile).find('head'));
 
   // Add title to the head.
   var title = $(document).find('#loadedFileHeader').text();
