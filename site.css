@@ -19,29 +19,32 @@ header h2 {
   text-align: center;
 }
 
-.ulButtons ul {
-  margin: 0;
-  list-style-type: none; 
-  text-align: center; 
-  background-color: #b4b3bd;
-}
-.ulButtons ul li {
-  display: inline;
-}
-.ulButtons ul li div {
-  padding: 10px 5px;
-  text-align: center;
-  text-decoration: none;
-  display: inline-block;
-}
-.ulButtons ul li label {
-  padding: 10px 5px;
-  text-align: center;
-  text-decoration: none;
-  display: inline-block;
-  margin:0;
+header h2 .editable {
+  margin-top: 4px;
 }
 
+.buttonBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 8px;
+  background-color: #b4b3bd;
+}
+.buttonBar .menukey {
+  width: auto;
+  min-width: 5rem;
+  padding: 0.15rem 0.9rem;
+  font-size: 1rem;
+  font-family: inherit;
+}
+.buttonBar .menukey:disabled {
+  color: #8a8f9c;
+  cursor: default;
+}
 
 /* Main body styling */
 html, body {
@@ -51,8 +54,8 @@ html, body {
 }
 
 .bodyStyle {
-  width:1109px; 
-  margin:0 auto;
+  width: min(1390px, 100% - 24px);
+  margin: 0 auto;
 }
 
 #introduction{
@@ -73,26 +76,19 @@ footer {
   margin-bottom: 0;
 }
 
-footer address {
-  background-color: #b4b3bd; padding-top:20px; padding-bottom:20px;
-}
-
 .footer-div {
-  width:960px;
-  margin:0 auto; 
-  background-color: #b4b3bd;
+  width: min(960px, 100% - 24px);
+  margin: 0 auto;
+  padding: 20px 0;
 }
-
-#to-top-button{
-  margin-left:426px; 
-  padding-top: 14px;
+.footer-div p {
+  max-width: 320px;
+  margin-top: 16px;
 }
-#to-top-input {
-  width: 110px;
-}
-
-.protectFooter {
-  clear:both;
+.footer-div .menukey {
+  width: 9.3125rem;
+  margin: 0 auto;
+  font-size: 1rem;
 }
 
 /* Heading styling. */
@@ -109,9 +105,6 @@ h2 {
 h3 {
   font-size: 20px;
 }
-li span {
-  font-size: 18px;
-}
 ol{
   list-style-type: none;
 }
@@ -122,22 +115,6 @@ ol{
   font-style: normal;
   font-size: 14px;
 }
-.light {
-  font-weight: 300;
-}
-.regular {
-  font-weight: 400;
-}
-.semibold {
-  font-weight: 600;
-}
-
-.up               { margin-left:20px; }
-.up, .down        { cursor: pointer; }
-.up:after         { content: '△'; }
-.up:hover:after   { content: '▲'; }
-.down:after       { content: '▽'; }
-.down:hover:after { content: '▼'; }
 
 .hidden {
   display: none;
@@ -145,4 +122,265 @@ ol{
 
 .sectionDivider {
   margin-bottom: 15px;
+}
+
+/* ----------------------------- Items in the list --------------------------- */
+#KeyboardTable > li {
+  margin-bottom: 14px;
+}
+.itemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.itemControls, .modifierBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.modifierBar {
+  margin-bottom: 8px;
+}
+.barLabel {
+  margin: 0 2px 0 8px;
+  color: #555;
+}
+.barLabel:first-child {
+  margin-left: 0;
+}
+
+.editable {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.editable:hover::before, .editable:focus-visible::before {
+  content: "✎";
+}
+
+.toggle, .chip, .iconButton {
+  border: 1px solid #a9adb8;
+  border-radius: 999px;
+  background: #fff;
+  color: #06112e;
+  padding: 3px 12px;
+  cursor: pointer;
+}
+.iconButton {
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+.toggle[aria-pressed="true"], .chip[aria-pressed="true"] {
+  background: #25485f;
+  border-color: #25485f;
+  color: #fff;
+}
+
+.shortcutTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+.shortcutTable th, .shortcutTable td {
+  border: 1px solid #c8c8d0;
+  padding: 6px 8px;
+  text-align: left;
+}
+.shortcutTable th {
+  background-color: #b4b3bd;
+}
+.shortcutTable td input {
+  width: 100%;
+  border: 0;
+  padding: 2px;
+}
+.shortcutTable th:nth-child(3), .shortcutTable td:nth-child(3) {
+  width: 1%;
+}
+.shortcutTable td img {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.shortcutTable td img + input {
+  width: calc(100% - 30px);
+}
+
+/* ------------------------------ Bottom toolbar ----------------------------- */
+.toolbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 0;
+  background: rgb(255 255 255 / 92%);
+}
+#notice {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: #25485f;
+  color: #fff;
+}
+#notice:empty {
+  padding: 0;
+}
+.toolbar .buttonBar {
+  margin: 0;
+  border-width: 0.4rem;
+  padding: 6px 8px;
+}
+.toolbar .menukey, .toolbar .colourkey {
+  width: auto;
+  min-width: 4.5rem;
+  height: 3rem;
+  padding: 0.15rem 0.7rem;
+}
+.palette .colourkey[aria-pressed="true"] {
+  transform: translateY(0.2rem);
+  outline: 3px solid #06112e;
+  outline-offset: 2px;
+}
+#paintColour {
+  width: 2.5rem;
+  height: 3rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.painting #KeyboardTable .key {
+  cursor: crosshair;
+}
+
+/* -------------------------------- Key editor ------------------------------- */
+dialog {
+  margin: auto; /* The global margin reset would otherwise pin it top left. */
+  width: min(460px, 100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 20px;
+  border: 0.5rem solid #36698b;
+  border-radius: 0.75rem;
+}
+dialog::backdrop {
+  background: rgb(18 36 48 / 60%);
+}
+#keyForm {
+  display: grid;
+  gap: 8px;
+}
+#keyForm textarea, #keyForm input[type="text"] {
+  width: 100%;
+  padding: 6px 8px;
+}
+#keyForm fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 10px;
+  border: 1px solid #c8c8d0;
+}
+#keyForm legend {
+  padding: 0 4px;
+}
+#keyForm button {
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.swatch input {
+  position: absolute;
+  opacity: 0;
+}
+.swatch span {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background: #f0f0f0;
+}
+.swatch input:checked + span {
+  outline: 3px solid #06112e;
+  outline-offset: 1px;
+}
+.swatch input:focus-visible + span {
+  box-shadow: 0 0 0 5px #4cabe9;
+}
+.swatch--coral span { background: #ed9282; }
+.swatch--blue span { background: #47a9e8; }
+.swatch--navy span { background: #2f5b79; }
+.swatch--green span { background: #2a8c79; }
+.swatch--orange span { background: #f57141; }
+.swatch--custom span { background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); }
+#imagePreview {
+  max-width: 64px;
+  max-height: 64px;
+}
+.hint {
+  color: #555;
+  font-size: 12px;
+}
+.dialogButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#clearKey {
+  margin-right: auto;
+}
+
+/* ------------------------- Saved page, png and print ----------------------- */
+.export .bodyStyle {
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+.export h2 {
+  margin-top: 8px;
+}
+.export > h1, .export > h2 {
+  text-align: center;
+}
+.export.sheet {
+  width: max-content;
+  padding: 20px;
+  background: #fff;
+}
+.export .key {
+  cursor: default;
+}
+.offscreen {
+  position: absolute;
+  top: 0;
+  left: -100000px;
+}
+#printArea {
+  display: none;
+}
+@media print {
+  #printArea {
+    display: block;
+  }
 }

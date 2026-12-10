@@ -74,15 +74,14 @@
           box-shadow: 0.25rem 0.25rem 1rem 0rem rgba(23, 38, 53, 0.5), inset -1px -1px 5px 0 #4cabe9;
 }
 
-.key--disabled {
-  color: #f7f6f4;
-  background: -webkit-gradient(linear, left top, right top, from(#9ca8b1), color-stop(30%, #94a4ad), color-stop(60%, #94a4ad), to(#9ca8b1));
-  background: linear-gradient(90deg, #94a4ad 0%, #94a4ad 30%, #94a4ad 60%, #94a4ad);
+/* Any other colour: set --key-colour and --key-text on the element. */
+.key--colour--custom {
+  color: var(--key-text);
+  background: var(--key-colour);
   border-radius: 0.3125rem 0.3125rem 0.5rem 0.5rem;
-  border-top: 0.15rem solid #94a4ad;
-  border-right: 0.35rem solid #81868a;
-  border-left: 0.35rem solid #81868a;
-  border-bottom: 0.6rem solid #81868a;
-  -webkit-box-shadow: 0.25rem 0.25rem 1rem 0rem rgba(23, 38, 53, 0.5), inset -1px -1px 5px 0 #94a4ad;
-          box-shadow: 0.25rem 0.25rem 1rem 0rem rgba(23, 38, 53, 0.5), inset -1px -1px 5px 0 #94a4ad;
+  border-top: 0.15rem solid color-mix(in srgb, var(--key-colour), black 12%);
+  border-right: 0.35rem solid color-mix(in srgb, var(--key-colour), black 16%);
+  border-left: 0.35rem solid color-mix(in srgb, var(--key-colour), black 16%);
+  border-bottom: 0.6rem solid color-mix(in srgb, var(--key-colour), black 28%);
+  box-shadow: 0.25rem 0.25rem 1rem 0rem rgba(23, 38, 53, 0.5);
 }
